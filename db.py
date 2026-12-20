@@ -235,8 +235,8 @@ async def get(booking_id: int, user_id: int | None = None) -> Booking | None:
     return booking
 
 
-async def mine(user_id: int, days: int = 60) -> list[Booking]:
-    since = datetime.now(UTC) - timedelta(days=days)
+async def mine(user_id: int, days: int = 60, *, now: datetime | None = None) -> list[Booking]:
+    since = (now or datetime.now(UTC)) - timedelta(days=days)
     async with Session() as session:
         rows = await session.execute(
             select(Booking)

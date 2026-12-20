@@ -52,8 +52,8 @@ async def test_only_owner_cancels_and_sees(database):
 
     assert await db.cancel(booking.id, 2) is None
     assert await db.get(booking.id, 2) is None
-    assert [b.id for b in await db.mine(1)] == [booking.id]
-    assert await db.mine(2) == []
+    assert [b.id for b in await db.mine(1, now=NOW)] == [booking.id]
+    assert await db.mine(2, now=NOW) == []
 
 
 async def test_reschedule_moves_and_keeps_others_safe(database):
@@ -64,7 +64,7 @@ async def test_reschedule_moves_and_keeps_others_safe(database):
     moved = await db.reschedule(mine.id, 1, later)
 
     assert db.aware(moved.start_at) == later and moved.reminded_at is None
-    assert {b.box for b in await db.mine(1) + await db.mine(2)} == {1, 2}
+    assert {b.box for b in await db.mine(1, now=NOW) + await db.mine(2, now=NOW)} == {1, 2}
 
 
 async def test_reschedule_into_a_full_slot_is_refused(database):

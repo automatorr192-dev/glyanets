@@ -230,7 +230,7 @@ class Tools:
             return {"error": "нужен телефон полностью, с кодом"}
         # «Да» после уже сделанной записи не должно занимать второй бокс: повтор — та же запись.
         price = schedule.quote(services, car_class)
-        for existing in await db.mine(self.user_id):
+        for existing in await db.mine(self.user_id, now=self.now):
             if (
                 existing.status != "cancelled"
                 and db.aware(existing.start_at) == start
@@ -262,8 +262,8 @@ class Tools:
     async def tool_my_bookings(self) -> dict:
         upcoming = [
             b
-            for b in await db.mine(self.user_id)
-            if b.status != "cancelled" and db.aware(b.start_at) > datetime.now(MSK)
+            for b in await db.mine(self.user_id, now=self.now)
+            if b.status != "cancelled" and db.aware(b.start_at) > (self.now or datetime.now(MSK))
         ]
         return {"bookings": [short(b) for b in upcoming]}
 

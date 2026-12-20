@@ -85,7 +85,7 @@ async def test_booking_goes_to_the_base_for_this_client(database, events):
 
     await ask(7, "Да, записывайте на завтра в 10", model, events)
 
-    bookings = await db.mine(7)
+    bookings = await db.mine(7, now=NOW)
     assert len(bookings) == 1 and bookings[0].source == "bot"
     assert events.got == [("booked", bookings[0].id)]
     assert "10:00" in json.loads(model.seen[1][-1]["content"])["free"]
@@ -112,7 +112,7 @@ async def test_prepayment_link_is_handed_to_the_model(database, events):
 
     result = tool_results(model)[0]
     assert result["prepay"] == 3600 and result["pay_link"].startswith("https://t.me/$pay")
-    assert (await db.mine(7))[0].status == "awaiting_payment"
+    assert (await db.mine(7, now=NOW))[0].status == "awaiting_payment"
     assert events.got == []
 
 
@@ -152,7 +152,7 @@ async def test_bad_date_and_phone_are_answers_not_crashes(database, events):
 
     results = [json.loads(m["content"]) for m in model.seen[-1] if m["role"] == "tool"]
     assert "error" in results[0] and "error" in results[1]
-    assert await db.mine(7) == []
+    assert await db.mine(7, now=NOW) == []
 
 
 async def test_client_words_are_fenced_and_history_is_kept(database, events):
@@ -198,6 +198,6 @@ async def test_repeated_yes_does_not_book_twice(database, events):
 
     await ask(7, "Да", again, events)
 
-    assert len(await db.mine(7)) == 1
+    assert len(await db.mine(7, now=NOW)) == 1
     assert "already_booked" in tool_results(again)[0]
     assert [kind for kind, _ in events.got] == ["booked"]
